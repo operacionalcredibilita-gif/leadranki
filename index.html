@@ -62,6 +62,13 @@
       renderMes('junho');
       renderCampanhaIphone();
     });
+    // Ranking Julho
+fbEscutar('ranking/julho', val => {
+  if(val) dados.julho = val;
+  buildInputs('julho');
+  renderMes('julho');
+  renderCampanhaIphone();
+});
 
     // Rodízio de Leads
     fbEscutar('rodizio/leads', val => {
@@ -502,7 +509,94 @@ body{
   </div>
 
   <!-- ===== JUNHO (ATIVO) ===== -->
-  <div class="tab-panel active" id="panel-junho">
+  <div class="tab-panel" id="panel-julho">
+    <div class="section">
+
+      <div class="meta-equipe">
+        <div class="meta-title">META DA EQUIPE — JULHO</div>
+        <div class="meta-value" id="metaValor-julho">R$ 0,00</div>
+        <div class="meta-sub">Objetivo da equipe: R$ 30.000 pagos</div>
+        <div class="meta-percent" id="metaPct-julho">0% concluído</div>
+        <div class="meta-bar">
+          <div class="meta-bar-fill" id="metaBar-julho" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="section-label" style="margin-top:1.5rem;">
+        Editar comissões
+      </div>
+
+      <div class="input-row" id="inputs-julho"></div>
+
+      <button class="update-btn" onclick="atualizar('julho')">
+        Atualizar ranking
+      </button>
+
+    </div>
+
+    <div class="section">
+
+      <div class="section-label">
+        Resumo do time
+      </div>
+
+      <div class="metrics-row" id="metrics-julho"></div>
+
+    </div>
+
+    <div class="section">
+
+      <div class="section-label">
+        Ranking
+      </div>
+
+      <div class="ranking-list" id="ranking-julho"></div>
+
+    </div>
+        <div class="section">
+
+      <div class="section-label">
+        Paredão ☠️
+      </div>
+
+      <div class="paredao" style="
+        margin-top:12px;
+        background:rgba(120,120,120,.08);
+        border:1px solid rgba(180,180,180,.25);
+      ">
+
+        <div class="paredao-title" style="color:#c0c0c0;">
+          🚫 Hall dos Desclassificados
+        </div>
+
+        <div class="rebaixado">
+          <span>Geovanna</span>
+          <strong>Desclassificada</strong>
+        </div>
+
+      </div>
+
+      <div class="paredao" id="paredao-julho">
+        <div class="paredao-title">
+          ☠️ Menor desempenho do mês
+        </div>
+      </div>
+
+    </div>
+
+    <div class="section">
+
+      <div class="section-label">
+        Comparativo em gráfico
+      </div>
+
+      <div class="chart-wrap">
+        <canvas id="chart-julho"></canvas>
+      </div>
+
+    </div>
+
+</div>
     <div class="section">
       <div class="meta-equipe">
         <div class="meta-title">META DA EQUIPE — JUNHO</div>
@@ -714,6 +808,13 @@ const defaultJunho = [
   {nome:'Iohanni',  comissao:97.98},
   {nome:'Keth',     comissao:747.32}
 ];
+const defaultJulho = [
+  {nome:'Ana', comissao:0},
+  {nome:'Isabelly', comissao:0},
+  {nome:'Vitoria', comissao:0},
+  {nome:'Iohanni', comissao:0},
+  {nome:'Keth', comissao:0}
+];
 
 /* ── localStorage helpers ─────────────────────────── */
 function carregar(mes, def){
@@ -729,7 +830,8 @@ function salvar(mes, dadosMes){
 /* ── Estado em memória ────────────────────────────── */
 const dados = {
   maio:  carregar('maio',  defaultMaio),
-  junho: carregar('junho', defaultJunho)
+  junho: carregar('junho', defaultJunho),
+  julho: carregar('julho', defaultJulho)
 };
 
 const charts = {};
