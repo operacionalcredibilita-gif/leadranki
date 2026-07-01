@@ -55,11 +55,10 @@
       renderCampanhaIphone();
     });
 
-    // Ranking Junho
+    // Ranking Junho (encerrado — somente leitura)
     fbEscutar('ranking/junho', val => {
       if(val) dados.junho = val;
-      buildInputs('junho');
-      renderMes('junho');
+      renderJunhoReadonly();
       renderCampanhaIphone();
     });
     // Ranking Julho
@@ -69,6 +68,36 @@ fbEscutar('ranking/julho', val => {
   renderMes('julho');
   renderCampanhaIphone();
 });
+    // Ranking Agosto
+    fbEscutar('ranking/agosto', val => {
+      if(val) dados.agosto = val;
+      buildInputs('agosto');
+      renderMes('agosto');
+    });
+    // Ranking Setembro
+    fbEscutar('ranking/setembro', val => {
+      if(val) dados.setembro = val;
+      buildInputs('setembro');
+      renderMes('setembro');
+    });
+    // Ranking Outubro
+    fbEscutar('ranking/outubro', val => {
+      if(val) dados.outubro = val;
+      buildInputs('outubro');
+      renderMes('outubro');
+    });
+    // Ranking Novembro
+    fbEscutar('ranking/novembro', val => {
+      if(val) dados.novembro = val;
+      buildInputs('novembro');
+      renderMes('novembro');
+    });
+    // Ranking Dezembro
+    fbEscutar('ranking/dezembro', val => {
+      if(val) dados.dezembro = val;
+      buildInputs('dezembro');
+      renderMes('dezembro');
+    });
 
     // Rodízio de Leads
     fbEscutar('rodizio/leads', val => {
@@ -386,7 +415,7 @@ body{
   <div class="header">
     <div>
       <div class="logo-title">🏆 Ranking de Metas</div>
-      <div class="subtitle" id="headerSubtitle">Junho • Meta: R$ 800,00</div>
+      <div class="subtitle" id="headerSubtitle">Julho • Meta: R$ 800,00</div>
     </div>
     <div style="font-size:28px;">🏆</div>
   </div>
@@ -394,8 +423,8 @@ body{
   <div class="tabs">
     <button class="tab-btn" id="tab-abril"    onclick="switchTab('abril')">Abril</button>
     <button class="tab-btn" id="tab-maio"     onclick="switchTab('maio')">Maio</button>
-    <button class="tab-btn active" id="tab-junho" onclick="switchTab('junho')">Junho</button>
-    <button class="tab-btn" id="tab-julho"    onclick="switchTab('julho')">Julho</button>
+    <button class="tab-btn" id="tab-junho" onclick="switchTab('junho')">Junho</button>
+    <button class="tab-btn active" id="tab-julho"    onclick="switchTab('julho')">Julho</button>
     <button class="tab-btn" id="tab-agosto"   onclick="switchTab('agosto')">Agosto</button>
     <button class="tab-btn" id="tab-setembro" onclick="switchTab('setembro')">Setembro</button>
     <button class="tab-btn" id="tab-outubro"  onclick="switchTab('outubro')">Outubro</button>
@@ -508,8 +537,33 @@ body{
     </div>
   </div>
 
-  <!-- ===== JUNHO (ATIVO) ===== -->
-  <div class="tab-panel" id="panel-julho">
+  <!-- ===== JUNHO (FECHADO) ===== -->
+  <div class="tab-panel" id="panel-junho">
+    <div class="section">
+      <div class="meta-equipe" id="meta-equipe-junho-box">
+        <div class="meta-title">META DA EQUIPE — JUNHO <span class="locked-badge">🔒 Encerrado</span></div>
+        <div class="meta-value" id="metaValor-junho">—</div>
+        <div class="meta-sub">Objetivo da equipe: R$ 30.000 pagos</div>
+        <div class="meta-percent" id="metaPct-junho">—</div>
+        <div class="meta-bar"><div class="meta-bar-fill" id="metaBar-junho" style="width:0%"></div></div>
+      </div>
+      <div class="section-label" style="margin-top:1.5rem;">Ranking</div>
+      <div class="ranking-list" id="ranking-junho"></div>
+      <div class="section" style="padding:1.5rem 0 0 0;">
+        <div class="section-label">Paredão ☠️</div>
+        <div class="paredao" id="paredao-junho">
+          <div class="paredao-title">☠️ Menor desempenho do mês</div>
+        </div>
+      </div>
+      <div class="section" style="padding:1.5rem 0 0 0;">
+        <div class="section-label">Comparativo em gráfico</div>
+        <div class="chart-wrap"><canvas id="chart-junho"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== JULHO (ATIVO) ===== -->
+  <div class="tab-panel active" id="panel-julho">
     <div class="section">
 
       <div class="meta-equipe">
@@ -596,62 +650,177 @@ body{
 
     </div>
 
-</div>
+  </div>
+
+  <!-- ===== AGOSTO (ABERTO) ===== -->
+  <div class="tab-panel" id="panel-agosto">
     <div class="section">
       <div class="meta-equipe">
-        <div class="meta-title">META DA EQUIPE — JUNHO</div>
-        <div class="meta-value" id="metaValor-junho">R$ 0,00</div>
+        <div class="meta-title">META DA EQUIPE — AGOSTO</div>
+        <div class="meta-value" id="metaValor-agosto">R$ 0,00</div>
         <div class="meta-sub">Objetivo da equipe: R$ 30.000 pagos</div>
-        <div class="meta-percent" id="metaPct-junho">0% concluído</div>
-        <div class="meta-bar"><div class="meta-bar-fill" id="metaBar-junho" style="width:0%"></div></div>
+        <div class="meta-percent" id="metaPct-agosto">0% concluído</div>
+        <div class="meta-bar"><div class="meta-bar-fill" id="metaBar-agosto" style="width:0%"></div></div>
       </div>
       <div class="section-label" style="margin-top:1.5rem;">Editar comissões</div>
-      <div class="input-row" id="inputs-junho"></div>
-      <button class="update-btn" onclick="atualizar('junho')">Atualizar ranking</button>
+      <div class="input-row" id="inputs-agosto"></div>
+      <button class="update-btn" onclick="atualizar('agosto')">Atualizar ranking</button>
     </div>
     <div class="section">
       <div class="section-label">Resumo do time</div>
-      <div class="metrics-row" id="metrics-junho"></div>
+      <div class="metrics-row" id="metrics-agosto"></div>
     </div>
     <div class="section">
       <div class="section-label">Ranking</div>
-      <div class="ranking-list" id="ranking-junho"></div>
+      <div class="ranking-list" id="ranking-agosto"></div>
     </div>
     <div class="section">
       <div class="section-label">Paredão ☠️</div>
-      <div class="paredao" style="
-margin-top:12px;
-background:rgba(120,120,120,.08);
-border:1px solid rgba(180,180,180,.25);
-">
-    
-    <div class="paredao-title" style="color:#c0c0c0;">
-        🚫 Hall dos Desclassificados
-    </div>
-
-    <div class="rebaixado">
-        <span>Geovanna</span>
-        <strong>Desclassificada</strong>
-    </div>
-
-</div>
-      <div class="paredao" id="paredao-junho">
+      <div class="paredao" id="paredao-agosto">
         <div class="paredao-title">☠️ Menor desempenho do mês</div>
       </div>
     </div>
     <div class="section">
       <div class="section-label">Comparativo em gráfico</div>
-      <div class="chart-wrap"><canvas id="chart-junho"></canvas></div>
+      <div class="chart-wrap"><canvas id="chart-agosto"></canvas></div>
     </div>
   </div>
 
-  <!-- FUTUROS -->
-  <div class="tab-panel" id="panel-julho"><div class="section"><div class="section-label">Julho ainda não iniciado.</div></div></div>
-  <div class="tab-panel" id="panel-agosto"><div class="section"><div class="section-label">Agosto ainda não iniciado.</div></div></div>
-  <div class="tab-panel" id="panel-setembro"><div class="section"><div class="section-label">Setembro ainda não iniciado.</div></div></div>
-  <div class="tab-panel" id="panel-outubro"><div class="section"><div class="section-label">Outubro ainda não iniciado.</div></div></div>
-  <div class="tab-panel" id="panel-novembro"><div class="section"><div class="section-label">Novembro ainda não iniciado.</div></div></div>
-  <div class="tab-panel" id="panel-dezembro"><div class="section"><div class="section-label">Dezembro ainda não iniciado.</div></div></div>
+  <!-- ===== SETEMBRO (ABERTO) ===== -->
+  <div class="tab-panel" id="panel-setembro">
+    <div class="section">
+      <div class="meta-equipe">
+        <div class="meta-title">META DA EQUIPE — SETEMBRO</div>
+        <div class="meta-value" id="metaValor-setembro">R$ 0,00</div>
+        <div class="meta-sub">Objetivo da equipe: R$ 30.000 pagos</div>
+        <div class="meta-percent" id="metaPct-setembro">0% concluído</div>
+        <div class="meta-bar"><div class="meta-bar-fill" id="metaBar-setembro" style="width:0%"></div></div>
+      </div>
+      <div class="section-label" style="margin-top:1.5rem;">Editar comissões</div>
+      <div class="input-row" id="inputs-setembro"></div>
+      <button class="update-btn" onclick="atualizar('setembro')">Atualizar ranking</button>
+    </div>
+    <div class="section">
+      <div class="section-label">Resumo do time</div>
+      <div class="metrics-row" id="metrics-setembro"></div>
+    </div>
+    <div class="section">
+      <div class="section-label">Ranking</div>
+      <div class="ranking-list" id="ranking-setembro"></div>
+    </div>
+    <div class="section">
+      <div class="section-label">Paredão ☠️</div>
+      <div class="paredao" id="paredao-setembro">
+        <div class="paredao-title">☠️ Menor desempenho do mês</div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label">Comparativo em gráfico</div>
+      <div class="chart-wrap"><canvas id="chart-setembro"></canvas></div>
+    </div>
+  </div>
+
+  <!-- ===== OUTUBRO (ABERTO) ===== -->
+  <div class="tab-panel" id="panel-outubro">
+    <div class="section">
+      <div class="meta-equipe">
+        <div class="meta-title">META DA EQUIPE — OUTUBRO</div>
+        <div class="meta-value" id="metaValor-outubro">R$ 0,00</div>
+        <div class="meta-sub">Objetivo da equipe: R$ 30.000 pagos</div>
+        <div class="meta-percent" id="metaPct-outubro">0% concluído</div>
+        <div class="meta-bar"><div class="meta-bar-fill" id="metaBar-outubro" style="width:0%"></div></div>
+      </div>
+      <div class="section-label" style="margin-top:1.5rem;">Editar comissões</div>
+      <div class="input-row" id="inputs-outubro"></div>
+      <button class="update-btn" onclick="atualizar('outubro')">Atualizar ranking</button>
+    </div>
+    <div class="section">
+      <div class="section-label">Resumo do time</div>
+      <div class="metrics-row" id="metrics-outubro"></div>
+    </div>
+    <div class="section">
+      <div class="section-label">Ranking</div>
+      <div class="ranking-list" id="ranking-outubro"></div>
+    </div>
+    <div class="section">
+      <div class="section-label">Paredão ☠️</div>
+      <div class="paredao" id="paredao-outubro">
+        <div class="paredao-title">☠️ Menor desempenho do mês</div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label">Comparativo em gráfico</div>
+      <div class="chart-wrap"><canvas id="chart-outubro"></canvas></div>
+    </div>
+  </div>
+
+  <!-- ===== NOVEMBRO (ABERTO) ===== -->
+  <div class="tab-panel" id="panel-novembro">
+    <div class="section">
+      <div class="meta-equipe">
+        <div class="meta-title">META DA EQUIPE — NOVEMBRO</div>
+        <div class="meta-value" id="metaValor-novembro">R$ 0,00</div>
+        <div class="meta-sub">Objetivo da equipe: R$ 30.000 pagos</div>
+        <div class="meta-percent" id="metaPct-novembro">0% concluído</div>
+        <div class="meta-bar"><div class="meta-bar-fill" id="metaBar-novembro" style="width:0%"></div></div>
+      </div>
+      <div class="section-label" style="margin-top:1.5rem;">Editar comissões</div>
+      <div class="input-row" id="inputs-novembro"></div>
+      <button class="update-btn" onclick="atualizar('novembro')">Atualizar ranking</button>
+    </div>
+    <div class="section">
+      <div class="section-label">Resumo do time</div>
+      <div class="metrics-row" id="metrics-novembro"></div>
+    </div>
+    <div class="section">
+      <div class="section-label">Ranking</div>
+      <div class="ranking-list" id="ranking-novembro"></div>
+    </div>
+    <div class="section">
+      <div class="section-label">Paredão ☠️</div>
+      <div class="paredao" id="paredao-novembro">
+        <div class="paredao-title">☠️ Menor desempenho do mês</div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label">Comparativo em gráfico</div>
+      <div class="chart-wrap"><canvas id="chart-novembro"></canvas></div>
+    </div>
+  </div>
+
+  <!-- ===== DEZEMBRO (ABERTO) ===== -->
+  <div class="tab-panel" id="panel-dezembro">
+    <div class="section">
+      <div class="meta-equipe">
+        <div class="meta-title">META DA EQUIPE — DEZEMBRO</div>
+        <div class="meta-value" id="metaValor-dezembro">R$ 0,00</div>
+        <div class="meta-sub">Objetivo da equipe: R$ 30.000 pagos</div>
+        <div class="meta-percent" id="metaPct-dezembro">0% concluído</div>
+        <div class="meta-bar"><div class="meta-bar-fill" id="metaBar-dezembro" style="width:0%"></div></div>
+      </div>
+      <div class="section-label" style="margin-top:1.5rem;">Editar comissões</div>
+      <div class="input-row" id="inputs-dezembro"></div>
+      <button class="update-btn" onclick="atualizar('dezembro')">Atualizar ranking</button>
+    </div>
+    <div class="section">
+      <div class="section-label">Resumo do time</div>
+      <div class="metrics-row" id="metrics-dezembro"></div>
+    </div>
+    <div class="section">
+      <div class="section-label">Ranking</div>
+      <div class="ranking-list" id="ranking-dezembro"></div>
+    </div>
+    <div class="section">
+      <div class="section-label">Paredão ☠️</div>
+      <div class="paredao" id="paredao-dezembro">
+        <div class="paredao-title">☠️ Menor desempenho do mês</div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-label">Comparativo em gráfico</div>
+      <div class="chart-wrap"><canvas id="chart-dezembro"></canvas></div>
+    </div>
+  </div>
 
   <!-- ===== RODÍZIO DE LEADS ===== -->
   <div class="tab-panel" id="panel-rodizio">
@@ -815,6 +984,41 @@ const defaultJulho = [
   {nome:'Iohanni', comissao:0},
   {nome:'Keth', comissao:0}
 ];
+const defaultAgosto = [
+  {nome:'Ana', comissao:0},
+  {nome:'Isabelly', comissao:0},
+  {nome:'Vitoria', comissao:0},
+  {nome:'Iohanni', comissao:0},
+  {nome:'Keth', comissao:0}
+];
+const defaultSetembro = [
+  {nome:'Ana', comissao:0},
+  {nome:'Isabelly', comissao:0},
+  {nome:'Vitoria', comissao:0},
+  {nome:'Iohanni', comissao:0},
+  {nome:'Keth', comissao:0}
+];
+const defaultOutubro = [
+  {nome:'Ana', comissao:0},
+  {nome:'Isabelly', comissao:0},
+  {nome:'Vitoria', comissao:0},
+  {nome:'Iohanni', comissao:0},
+  {nome:'Keth', comissao:0}
+];
+const defaultNovembro = [
+  {nome:'Ana', comissao:0},
+  {nome:'Isabelly', comissao:0},
+  {nome:'Vitoria', comissao:0},
+  {nome:'Iohanni', comissao:0},
+  {nome:'Keth', comissao:0}
+];
+const defaultDezembro = [
+  {nome:'Ana', comissao:0},
+  {nome:'Isabelly', comissao:0},
+  {nome:'Vitoria', comissao:0},
+  {nome:'Iohanni', comissao:0},
+  {nome:'Keth', comissao:0}
+];
 
 /* ── localStorage helpers ─────────────────────────── */
 function carregar(mes, def){
@@ -831,7 +1035,12 @@ function salvar(mes, dadosMes){
 const dados = {
   maio:  carregar('maio',  defaultMaio),
   junho: carregar('junho', defaultJunho),
-  julho: carregar('julho', defaultJulho)
+  julho: carregar('julho', defaultJulho),
+  agosto:   carregar('agosto',   defaultAgosto),
+  setembro: carregar('setembro', defaultSetembro),
+  outubro:  carregar('outubro',  defaultOutubro),
+  novembro: carregar('novembro', defaultNovembro),
+  dezembro: carregar('dezembro', defaultDezembro)
 };
 
 const charts = {};
@@ -1092,6 +1301,48 @@ function renderMaioReadonly(){
   renderChartStatic('maio', sorted);
 }
 
+/* ── Render Junho (somente leitura) ───────────────── */
+function renderJunhoReadonly(){
+  const lista  = dados.junho;
+  const sorted = [...lista].sort((a,b)=>b.comissao-a.comissao);
+  const total  = lista.reduce((s,v)=>s+v.comissao,0);
+  const pctEq  = (total/META_EQUIPE)*100;
+  const emojis = ['🥇','🥈','🥉'];
+
+  set('metaValor-junho', 'R$ '+fmt(total));
+  set('metaPct-junho',   pctEq.toFixed(2)+'% concluído');
+  style('metaBar-junho','width', Math.min(pctEq,100)+'%');
+
+  set('ranking-junho', sorted.map((v,i)=>{
+    const pct    = Math.round((v.comissao/META)*100);
+    const atingiu= pct>=100;
+    const badge  = i<3 ? emojis[i] : (i+1)+'º';
+    return `
+    <div class="rank-item ${i===0?'primeiro':''}">
+      <div class="rank-badge">${badge}</div>
+      <div class="rank-name">${v.nome}</div>
+      <div class="rank-values">
+        <div>R$ ${fmt(v.comissao)}</div>
+        <div class="rank-pct ${atingiu?'atingiu':pct>=80?'ouro':''}">
+          ${pct}% ${atingiu?'✓ Meta atingida':'da meta'}
+        </div>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-fill ${atingiu?'verde':'ouro'}" style="width:${Math.min(pct,100)}%"></div>
+      </div>
+    </div>`;
+  }).join(''));
+
+  const sortAsc = [...lista].sort((a,b)=>a.comissao-b.comissao);
+  const pEl = document.getElementById('paredao-junho');
+  if(pEl) pEl.innerHTML =
+    '<div class="paredao-title">☠️ Menor desempenho do mês</div>'+
+    sortAsc.slice(0,2).map(v=>`
+      <div class="rebaixado"><span>${v.nome}</span><strong>R$ ${fmt(v.comissao)}</strong></div>`).join('');
+
+  renderChartStatic('junho', sorted);
+}
+
 /* ── Helpers DOM ──────────────────────────────────── */
 function set(id,html){ const e=document.getElementById(id); if(e) e.innerHTML=html; }
 function style(id,prop,val){ const e=document.getElementById(id); if(e) e.style[prop]=val; }
@@ -1156,9 +1407,9 @@ function logout(){
   document.getElementById('login-err').textContent = '';
   document.getElementById('login-overlay').style.display = 'flex';
   document.getElementById('tab-rodizio').style.display = 'none'; // 🚫 oculta aba ao sair
-  // Se estava na aba rodízio, volta para junho
+  // Se estava na aba rodízio, volta para julho
   if(document.getElementById('panel-rodizio')?.classList.contains('active')){
-    switchTab('junho');
+    switchTab('julho');
   }
   modoVisitante = false;
 }
@@ -1172,8 +1423,19 @@ document.addEventListener('keydown', e=>{
 /* ── Init ─────────────────────────────────────────── */
 renderChartAbril();
 renderMaioReadonly();
-buildInputs('junho');
-renderMes('junho');
+renderJunhoReadonly();
+buildInputs('julho');
+renderMes('julho');
+buildInputs('agosto');
+renderMes('agosto');
+buildInputs('setembro');
+renderMes('setembro');
+buildInputs('outubro');
+renderMes('outubro');
+buildInputs('novembro');
+renderMes('novembro');
+buildInputs('dezembro');
+renderMes('dezembro');
 renderCampanhaIphone();
 
 /* ══════════════════════════════════════════════════
@@ -1354,9 +1616,9 @@ function rodRenderTabela(){
     const dias  = rodDias(l.dataEntrada);
     const rowCls= l.enviado ? 'rod-row-enviado' : '';
     const envBtn= l.enviado
-      ? `<button class="rod-btn-action" onclick="rodDesfazer(${l.id})" title="Desfazer envio">↩ Desfazer</button>`
+      ? `<button class="rod-btn-action" onclick="rodDesfazer(${l.id})" title="Desfazer envio">↩️ Desfazer</button>`
       : `<button class="rod-btn-action rod-btn-enviar" onclick="rodEnviar(${l.id})" title="Enviar para Rodízio">🔄 Rodízio</button>`;
-    const obs = l.obs ? `<br><span style="color:#666;font-size:11px">${l.obs}</span>` : '';
+    const obs = l.obs ? `<br><span style="color:#666;font-size:11px">${escHtml(l.obs)}</span>` : '';
     const dataEnvioInfo = l.enviado && l.dataEnvio
       ? `<br><span style="color:#7faeff;font-size:10px">Enviado em ${rodFmtData(l.dataEnvio)}</span>`:'';
     return `
@@ -1369,7 +1631,7 @@ function rodRenderTabela(){
       <td><span class="rod-status ${st.cls}">${st.label}</span></td>
       <td>
         ${envBtn}
-        <button class="rod-btn-action rod-btn-del" onclick="rodExcluir(${l.id})" title="Excluir">🗑</button>
+        <button class="rod-btn-action rod-btn-del" onclick="rodExcluir(${l.id})" title="Excluir">🗑️</button>
       </td>
     </tr>`;
   }).join('');
