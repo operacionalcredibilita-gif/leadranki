@@ -48,17 +48,26 @@
 
   // ── Assim que o Firebase estiver pronto, inicializa tudo ──
   window.addEventListener('load', () => {
+    // Ranking Abril
+    fbEscutar('ranking/abril', val => {
+      if(val) dados.abril = val;
+      buildInputs('abril');
+      renderMes('abril');
+      renderCampanhaIphone();
+    });
     // Ranking Maio
     fbEscutar('ranking/maio', val => {
       if(val) dados.maio = val;
-      renderMaioReadonly();
+      buildInputs('maio');
+      renderMes('maio');
       renderCampanhaIphone();
     });
 
-    // Ranking Junho (encerrado — somente leitura)
+    // Ranking Junho
     fbEscutar('ranking/junho', val => {
       if(val) dados.junho = val;
-      renderJunhoReadonly();
+      buildInputs('junho');
+      renderMes('junho');
       renderCampanhaIphone();
     });
     // Ranking Julho
@@ -104,6 +113,17 @@ fbEscutar('ranking/julho', val => {
       window._rodLeads = val ? (Array.isArray(val) ? val : Object.values(val)) : [];
       rodRenderTabela();
     });
+
+    // Usuários com acesso (login)
+    fbEscutar('usuarios', val => {
+      if(val){
+        USUARIOS = val;
+      } else if(window.fbSalvar){
+        // Primeira vez: envia os usuários padrão para o Firebase
+        window.fbSalvar('usuarios', USUARIOS);
+      }
+      adminRenderLista();
+    });
   });
 </script>
 <style>
@@ -148,7 +168,7 @@ body{
 .meta-bar{width:100%;height:10px;background:#333;border-radius:999px;overflow:hidden;margin-top:10px;}
 .meta-bar-fill{height:100%;background:linear-gradient(90deg,#b8972a,#ffd86a);}
 .section-label{font-size:12px;font-weight:700;margin-bottom:1rem;text-transform:uppercase;color:#777;}
-.input-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:1rem;}
+.input-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px;margin-top:1rem;}
 .inp-group label{font-size:11px;margin-bottom:4px;display:block;}
 .inp-group input{
   width:100%;padding:8px;border-radius:8px;
@@ -214,10 +234,6 @@ body{
   .acumulado-grid{grid-template-columns:repeat(2,1fr);}
 }
 
-.festa-card{background:#111;border:1px solid rgba(255,215,106,.25);border-radius:16px;padding:16px;margin-top:15px}
-.festa-title{font-size:18px;font-weight:700;color:#ffd86a}
-.festa-items{color:#ccc;font-size:13px;line-height:1.8;margin-top:10px}
-
 /* ── Login ───────────────────────────────────────── */
 #login-overlay{
   position:fixed;inset:0;background:rgba(0,0,0,0.92);
@@ -273,10 +289,9 @@ body{
 
 /* Dashboard */
 .rod-dashboard{
-  display:grid;grid-template-columns:repeat(5,1fr);gap:10px;
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;
   padding:1.2rem 1.5rem 0;
 }
-@media(max-width:700px){.rod-dashboard{grid-template-columns:repeat(2,1fr);}}
 @media(max-width:400px){.rod-dashboard{grid-template-columns:1fr;}}
 
 .rod-card{
@@ -295,6 +310,10 @@ body{
 .rod-vermelho .rod-card-val{color:#e05555;}
 .rod-enviado{border-color:rgba(100,150,255,0.35);background:rgba(100,150,255,0.08);}
 .rod-enviado .rod-card-val{color:#7faeff;}
+.rod-whats{border-color:rgba(37,211,102,0.35);background:rgba(37,211,102,0.08);}
+.rod-whats .rod-card-val{color:#25d366;}
+.rod-api{border-color:rgba(122,90,248,0.35);background:rgba(122,90,248,0.08);}
+.rod-api .rod-card-val{color:#a084ff;}
 
 /* Sections */
 .rod-section{padding:1.2rem 1.5rem;}
@@ -338,9 +357,8 @@ body{
 
 /* Filtros */
 .rod-filtros-grid{
-  display:grid;grid-template-columns:repeat(4,1fr);gap:10px;
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;
 }
-@media(max-width:700px){.rod-filtros-grid{grid-template-columns:repeat(2,1fr);}}
 @media(max-width:400px){.rod-filtros-grid{grid-template-columns:1fr;}}
 
 /* Tabela */
@@ -371,6 +389,10 @@ body{
 .rod-s-apto   {background:rgba(220,190,0,0.15);color:#ffd86a;border:1px solid rgba(220,190,0,0.35);}
 .rod-s-atras  {background:rgba(220,60,60,0.15);color:#e05555;border:1px solid rgba(220,60,60,0.35);}
 .rod-s-enviado{background:rgba(100,150,255,0.15);color:#7faeff;border:1px solid rgba(100,150,255,0.35);}
+
+.rod-origem{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;}
+.rod-origem-whatsapp{background:rgba(37,211,102,0.15);color:#25d366;border:1px solid rgba(37,211,102,0.35);}
+.rod-origem-api{background:rgba(122,90,248,0.15);color:#a084ff;border:1px solid rgba(122,90,248,0.35);}
 
 /* Row highlight when enviado */
 .rod-row-enviado td{opacity:.72;}
@@ -431,134 +453,132 @@ body{
     <button class="tab-btn" id="tab-novembro" onclick="switchTab('novembro')">Novembro</button>
     <button class="tab-btn" id="tab-dezembro" onclick="switchTab('dezembro')">Dezembro</button>
     <button class="tab-btn tab-rodizio" id="tab-rodizio" onclick="switchTab('rodizio')" style="display:none">📋 Rodízio de Leads</button>
+    <button class="tab-btn tab-rodizio" id="tab-usuarios" onclick="switchTab('usuarios')" style="display:none">🔑 Usuários</button>
   </div>
 
   <div class="iphone-campanha" id="campanhaIphone"></div>
-<div class="iphone-campanha">
-<div style="font-size:18px;font-weight:700;color:#ffd86a;">🌽 Campanha Festa Junina</div>
-
-<div class="festa-card">
-<div class="festa-title">🌽 Festa FONC • Meta 180k</div>
-<div class="meta-bar"><div class="meta-bar-fill" style="width:35%"></div></div>
-<div class="festa-items">🍿 Pipoca • 🎂 Bolo • 🌭 Cachorro Quente • 🥜 Paçoca • 🍷 Quentão</div>
-</div>
-
-<div class="festa-card">
-<div class="festa-title">🎉 Festa TOP • Meta 240k</div>
-<div class="meta-bar"><div class="meta-bar-fill" style="width:26%"></div></div>
-<div class="festa-items">🍿 Pipoca • 🎂 Bolo • 🌭 Cachorro Quente • 🥜 Paçoca • 🍷 Quentão • 🌽 Canjica • 🌽 Milho • 🍎 Maçã do Amor</div>
-</div>
-
-<div class="festa-card">
-<div class="festa-title">👑 Festa Premium • Meta 300k</div>
-<div class="meta-bar"><div class="meta-bar-fill" style="width:21%"></div></div>
-<div class="festa-items">🍿 Pipoca • 🎂 Bolo • 🌭 Cachorro Quente • 🥜 Paçoca • 🍷 Quentão • 🌽 Canjica • 🌽 Milho • 🍎 Maçã do Amor • 🥣 Curau • 🍚 Arroz Doce • 🍬 Doces Típicos</div>
-</div>
-</div>
 
 
-  <!-- ===== ABRIL (FECHADO) ===== -->
+  <!-- ===== ABRIL ===== -->
   <div class="tab-panel" id="panel-abril">
     <div class="section">
+
       <div class="meta-equipe">
-        <div class="meta-title">META DA EQUIPE — ABRIL <span class="locked-badge">🔒 Encerrado</span></div>
-        <div class="meta-value">R$ 2.274,38</div>
+        <div class="meta-title">META DA EQUIPE — ABRIL</div>
+        <div class="meta-value" id="metaValor-abril">R$ 0,00</div>
         <div class="meta-sub">Objetivo da equipe: R$ 30.000 pagos</div>
-        <div class="meta-percent">7,58% concluído</div>
-        <div class="meta-bar"><div class="meta-bar-fill" style="width:7.58%"></div></div>
+        <div class="meta-percent" id="metaPct-abril">0% concluído</div>
+        <div class="meta-bar"><div class="meta-bar-fill" id="metaBar-abril" style="width:0%"></div></div>
       </div>
-      <div class="section-label" style="margin-top:1.5rem;">Ranking</div>
-      <div class="ranking-list">
-        <div class="rank-item primeiro">
-          <div class="rank-badge">🥇</div>
-          <div class="rank-name">Isabelly</div>
-          <div class="rank-values">
-            <div>R$ 1.325,25</div>
-            <div class="rank-pct atingiu">165% ✓ Meta atingida</div>
-          </div>
-          <div class="bar-wrap"><div class="bar-fill verde" style="width:100%"></div></div>
-        </div>
-        <div class="rank-item">
-          <div class="rank-badge">🥈</div>
-          <div class="rank-name">Vitoria</div>
-          <div class="rank-values">
-            <div>R$ 490,00</div>
-            <div class="rank-pct ouro">61% da meta</div>
-          </div>
-          <div class="bar-wrap"><div class="bar-fill ouro" style="width:61%"></div></div>
-        </div>
-        <div class="rank-item">
-          <div class="rank-badge">🥉</div>
-          <div class="rank-name">Iohanni</div>
-          <div class="rank-values">
-            <div>R$ 459,13</div>
-            <div class="rank-pct ouro">57% da meta</div>
-          </div>
-          <div class="bar-wrap"><div class="bar-fill ouro" style="width:57%"></div></div>
-        </div>
+
+      <div class="section-label" style="margin-top:1.5rem;">Editar comissões</div>
+      <div class="input-row" id="inputs-abril"></div>
+      <button class="update-btn" onclick="atualizar('abril')">Atualizar ranking</button>
+
+    </div>
+
+    <div class="section">
+      <div class="section-label">Resumo do time</div>
+      <div class="metrics-row" id="metrics-abril"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Ranking</div>
+      <div class="ranking-list" id="ranking-abril"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Paredão ☠️</div>
+      <div class="paredao" id="paredao-abril">
+        <div class="paredao-title">☠️ Menor desempenho do mês</div>
       </div>
-      <div class="section" style="padding:1.5rem 0 0 0;">
-        <div class="section-label">Paredão ☠️</div>
-        <div class="paredao">
-          <div class="paredao-title">☠️ Menor desempenho do mês</div>
-          <div class="rebaixado"><span>Vitoria</span><strong>R$ 490,00</strong></div>
-          <div class="rebaixado"><span>Iohanni</span><strong>R$ 459,13</strong></div>
-        </div>
-      </div>
-      <div class="section" style="padding:1.5rem 0 0 0;">
-        <div class="section-label">Comparativo em gráfico</div>
-        <div class="chart-wrap"><canvas id="chart-abril"></canvas></div>
-      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Comparativo em gráfico</div>
+      <div class="chart-wrap"><canvas id="chart-abril"></canvas></div>
     </div>
   </div>
 
-  <!-- ===== MAIO (FECHADO) ===== -->
+  <!-- ===== MAIO ===== -->
   <div class="tab-panel" id="panel-maio">
     <div class="section">
-      <div class="meta-equipe" id="meta-equipe-maio-box">
-        <div class="meta-title">META DA EQUIPE — MAIO <span class="locked-badge">🔒 Encerrado</span></div>
-        <div class="meta-value" id="metaValor-maio">—</div>
+
+      <div class="meta-equipe">
+        <div class="meta-title">META DA EQUIPE — MAIO</div>
+        <div class="meta-value" id="metaValor-maio">R$ 0,00</div>
         <div class="meta-sub">Objetivo da equipe: R$ 30.000 pagos</div>
-        <div class="meta-percent" id="metaPct-maio">—</div>
+        <div class="meta-percent" id="metaPct-maio">0% concluído</div>
         <div class="meta-bar"><div class="meta-bar-fill" id="metaBar-maio" style="width:0%"></div></div>
       </div>
-      <div class="section-label" style="margin-top:1.5rem;">Ranking</div>
+
+      <div class="section-label" style="margin-top:1.5rem;">Editar comissões</div>
+      <div class="input-row" id="inputs-maio"></div>
+      <button class="update-btn" onclick="atualizar('maio')">Atualizar ranking</button>
+
+    </div>
+
+    <div class="section">
+      <div class="section-label">Resumo do time</div>
+      <div class="metrics-row" id="metrics-maio"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Ranking</div>
       <div class="ranking-list" id="ranking-maio"></div>
-      <div class="section" style="padding:1.5rem 0 0 0;">
-        <div class="section-label">Paredão ☠️</div>
-        <div class="paredao" id="paredao-maio">
-          <div class="paredao-title">☠️ Menor desempenho do mês</div>
-        </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Paredão ☠️</div>
+      <div class="paredao" id="paredao-maio">
+        <div class="paredao-title">☠️ Menor desempenho do mês</div>
       </div>
-      <div class="section" style="padding:1.5rem 0 0 0;">
-        <div class="section-label">Comparativo em gráfico</div>
-        <div class="chart-wrap"><canvas id="chart-maio"></canvas></div>
-      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Comparativo em gráfico</div>
+      <div class="chart-wrap"><canvas id="chart-maio"></canvas></div>
     </div>
   </div>
 
-  <!-- ===== JUNHO (FECHADO) ===== -->
+  <!-- ===== JUNHO ===== -->
   <div class="tab-panel" id="panel-junho">
     <div class="section">
-      <div class="meta-equipe" id="meta-equipe-junho-box">
-        <div class="meta-title">META DA EQUIPE — JUNHO <span class="locked-badge">🔒 Encerrado</span></div>
-        <div class="meta-value" id="metaValor-junho">—</div>
+
+      <div class="meta-equipe">
+        <div class="meta-title">META DA EQUIPE — JUNHO</div>
+        <div class="meta-value" id="metaValor-junho">R$ 0,00</div>
         <div class="meta-sub">Objetivo da equipe: R$ 30.000 pagos</div>
-        <div class="meta-percent" id="metaPct-junho">—</div>
+        <div class="meta-percent" id="metaPct-junho">0% concluído</div>
         <div class="meta-bar"><div class="meta-bar-fill" id="metaBar-junho" style="width:0%"></div></div>
       </div>
-      <div class="section-label" style="margin-top:1.5rem;">Ranking</div>
+
+      <div class="section-label" style="margin-top:1.5rem;">Editar comissões</div>
+      <div class="input-row" id="inputs-junho"></div>
+      <button class="update-btn" onclick="atualizar('junho')">Atualizar ranking</button>
+
+    </div>
+
+    <div class="section">
+      <div class="section-label">Resumo do time</div>
+      <div class="metrics-row" id="metrics-junho"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Ranking</div>
       <div class="ranking-list" id="ranking-junho"></div>
-      <div class="section" style="padding:1.5rem 0 0 0;">
-        <div class="section-label">Paredão ☠️</div>
-        <div class="paredao" id="paredao-junho">
-          <div class="paredao-title">☠️ Menor desempenho do mês</div>
-        </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Paredão ☠️</div>
+      <div class="paredao" id="paredao-junho">
+        <div class="paredao-title">☠️ Menor desempenho do mês</div>
       </div>
-      <div class="section" style="padding:1.5rem 0 0 0;">
-        <div class="section-label">Comparativo em gráfico</div>
-        <div class="chart-wrap"><canvas id="chart-junho"></canvas></div>
-      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">Comparativo em gráfico</div>
+      <div class="chart-wrap"><canvas id="chart-junho"></canvas></div>
     </div>
   </div>
 
@@ -628,6 +648,16 @@ body{
           <strong>Desclassificada</strong>
         </div>
 
+        <div class="rebaixado">
+          <span>Iohanni</span>
+          <strong>Desclassificada</strong>
+        </div>
+
+        <div class="rebaixado">
+          <span>Vitoria</span>
+          <strong>Desclassificada</strong>
+        </div>
+
       </div>
 
       <div class="paredao" id="paredao-julho">
@@ -676,6 +706,18 @@ body{
     </div>
     <div class="section">
       <div class="section-label">Paredão ☠️</div>
+
+      <div class="paredao" style="
+        margin-top:12px;
+        background:rgba(120,120,120,.08);
+        border:1px solid rgba(180,180,180,.25);
+      ">
+        <div class="paredao-title" style="color:#c0c0c0;">🚫 Hall dos Desclassificados</div>
+        <div class="rebaixado"><span>Geovanna</span><strong>Desclassificada</strong></div>
+        <div class="rebaixado"><span>Iohanni</span><strong>Desclassificada</strong></div>
+        <div class="rebaixado"><span>Vitoria</span><strong>Desclassificada</strong></div>
+      </div>
+
       <div class="paredao" id="paredao-agosto">
         <div class="paredao-title">☠️ Menor desempenho do mês</div>
       </div>
@@ -710,6 +752,18 @@ body{
     </div>
     <div class="section">
       <div class="section-label">Paredão ☠️</div>
+
+      <div class="paredao" style="
+        margin-top:12px;
+        background:rgba(120,120,120,.08);
+        border:1px solid rgba(180,180,180,.25);
+      ">
+        <div class="paredao-title" style="color:#c0c0c0;">🚫 Hall dos Desclassificados</div>
+        <div class="rebaixado"><span>Geovanna</span><strong>Desclassificada</strong></div>
+        <div class="rebaixado"><span>Iohanni</span><strong>Desclassificada</strong></div>
+        <div class="rebaixado"><span>Vitoria</span><strong>Desclassificada</strong></div>
+      </div>
+
       <div class="paredao" id="paredao-setembro">
         <div class="paredao-title">☠️ Menor desempenho do mês</div>
       </div>
@@ -744,6 +798,18 @@ body{
     </div>
     <div class="section">
       <div class="section-label">Paredão ☠️</div>
+
+      <div class="paredao" style="
+        margin-top:12px;
+        background:rgba(120,120,120,.08);
+        border:1px solid rgba(180,180,180,.25);
+      ">
+        <div class="paredao-title" style="color:#c0c0c0;">🚫 Hall dos Desclassificados</div>
+        <div class="rebaixado"><span>Geovanna</span><strong>Desclassificada</strong></div>
+        <div class="rebaixado"><span>Iohanni</span><strong>Desclassificada</strong></div>
+        <div class="rebaixado"><span>Vitoria</span><strong>Desclassificada</strong></div>
+      </div>
+
       <div class="paredao" id="paredao-outubro">
         <div class="paredao-title">☠️ Menor desempenho do mês</div>
       </div>
@@ -778,6 +844,18 @@ body{
     </div>
     <div class="section">
       <div class="section-label">Paredão ☠️</div>
+
+      <div class="paredao" style="
+        margin-top:12px;
+        background:rgba(120,120,120,.08);
+        border:1px solid rgba(180,180,180,.25);
+      ">
+        <div class="paredao-title" style="color:#c0c0c0;">🚫 Hall dos Desclassificados</div>
+        <div class="rebaixado"><span>Geovanna</span><strong>Desclassificada</strong></div>
+        <div class="rebaixado"><span>Iohanni</span><strong>Desclassificada</strong></div>
+        <div class="rebaixado"><span>Vitoria</span><strong>Desclassificada</strong></div>
+      </div>
+
       <div class="paredao" id="paredao-novembro">
         <div class="paredao-title">☠️ Menor desempenho do mês</div>
       </div>
@@ -812,6 +890,18 @@ body{
     </div>
     <div class="section">
       <div class="section-label">Paredão ☠️</div>
+
+      <div class="paredao" style="
+        margin-top:12px;
+        background:rgba(120,120,120,.08);
+        border:1px solid rgba(180,180,180,.25);
+      ">
+        <div class="paredao-title" style="color:#c0c0c0;">🚫 Hall dos Desclassificados</div>
+        <div class="rebaixado"><span>Geovanna</span><strong>Desclassificada</strong></div>
+        <div class="rebaixado"><span>Iohanni</span><strong>Desclassificada</strong></div>
+        <div class="rebaixado"><span>Vitoria</span><strong>Desclassificada</strong></div>
+      </div>
+
       <div class="paredao" id="paredao-dezembro">
         <div class="paredao-title">☠️ Menor desempenho do mês</div>
       </div>
@@ -852,6 +942,16 @@ body{
         <div class="rod-card-val" id="rod-env">0</div>
         <div class="rod-card-label">Enviados p/ Rodízio</div>
       </div>
+      <div class="rod-card rod-whats">
+        <div class="rod-card-icon">📱</div>
+        <div class="rod-card-val" id="rod-origem-whats">0</div>
+        <div class="rod-card-label">Vindos do WhatsApp</div>
+      </div>
+      <div class="rod-card rod-api">
+        <div class="rod-card-icon">🔌</div>
+        <div class="rod-card-val" id="rod-origem-api">0</div>
+        <div class="rod-card-label">Vindos da API</div>
+      </div>
     </div>
 
     <!-- Formulário de Cadastro -->
@@ -872,9 +972,15 @@ body{
             <option value="">Selecione...</option>
             <option>Ana</option>
             <option>Isabelly</option>
-            <option>Vitoria</option>
-            <option>Iohanni</option>
             <option>Keth</option>
+          </select>
+        </div>
+        <div class="rod-field">
+          <label>Origem do Lead</label>
+          <select id="rod-inp-origem">
+            <option value="">Selecione...</option>
+            <option value="whatsapp">📱 WhatsApp</option>
+            <option value="api">🔌 API WhatsApp</option>
           </select>
         </div>
         <div class="rod-field rod-field-full">
@@ -896,9 +1002,15 @@ body{
             <option value="">Todas</option>
             <option>Ana</option>
             <option>Isabelly</option>
-            <option>Vitoria</option>
-            <option>Iohanni</option>
             <option>Keth</option>
+          </select>
+        </div>
+        <div class="rod-field">
+          <label>Origem</label>
+          <select id="rod-fil-origem" onchange="rodRenderTabela()">
+            <option value="">Todas</option>
+            <option value="whatsapp">📱 WhatsApp</option>
+            <option value="api">🔌 API WhatsApp</option>
           </select>
         </div>
         <div class="rod-field">
@@ -932,6 +1044,7 @@ body{
               <th>Nome</th>
               <th>Telefone</th>
               <th>Vendedora</th>
+              <th>Origem</th>
               <th>Data Entrada</th>
               <th>Dias</th>
               <th>Status</th>
@@ -939,13 +1052,48 @@ body{
             </tr>
           </thead>
           <tbody id="rod-tbody">
-            <tr><td colspan="7" class="rod-empty">Nenhum lead cadastrado ainda.</td></tr>
+            <tr><td colspan="8" class="rod-empty">Nenhum lead cadastrado ainda.</td></tr>
           </tbody>
         </table>
       </div>
     </div>
 
   </div><!-- /panel-rodizio -->
+
+  <!-- ===== USUÁRIOS (ADMIN) ===== -->
+  <div class="tab-panel" id="panel-usuarios">
+
+    <div class="rod-section">
+      <div class="rod-form-title">➕ Adicionar Usuário Admin</div>
+      <div class="rod-form-grid">
+        <div class="rod-field">
+          <label>Usuário</label>
+          <input type="text" id="admin-inp-user" placeholder="Ex: joana" autocomplete="off">
+        </div>
+        <div class="rod-field">
+          <label>Senha</label>
+          <input type="text" id="admin-inp-pass" placeholder="Senha" autocomplete="off">
+        </div>
+      </div>
+      <button class="rod-btn-add" onclick="adminAdicionar()">➕ Adicionar Usuário</button>
+      <div class="rod-msg" id="admin-msg"></div>
+    </div>
+
+    <div class="rod-section">
+      <div class="rod-form-title">👥 Usuários com Acesso</div>
+      <div class="rod-table-wrap">
+        <table class="rod-table" id="admin-table">
+          <thead>
+            <tr><th>Usuário</th><th>Ações</th></tr>
+          </thead>
+          <tbody id="admin-tbody">
+            <tr><td colspan="2" class="rod-empty">Carregando...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /panel-usuarios -->
 
 </div>
 
@@ -956,7 +1104,7 @@ const META_EQUIPE = 30000;
 const META_IPHONE = 30000000;
 
 /* ── Dados fixos ──────────────────────────────────── */
-const dadosAbril = [
+const defaultAbril = [
   {nome:'Isabelly', comissao:1325.25},
   {nome:'Vitoria',  comissao:490.00},
   {nome:'Iohanni',  comissao:459.13}
@@ -980,43 +1128,31 @@ const defaultJunho = [
 const defaultJulho = [
   {nome:'Ana', comissao:0},
   {nome:'Isabelly', comissao:0},
-  {nome:'Vitoria', comissao:0},
-  {nome:'Iohanni', comissao:0},
   {nome:'Keth', comissao:0}
 ];
 const defaultAgosto = [
   {nome:'Ana', comissao:0},
   {nome:'Isabelly', comissao:0},
-  {nome:'Vitoria', comissao:0},
-  {nome:'Iohanni', comissao:0},
   {nome:'Keth', comissao:0}
 ];
 const defaultSetembro = [
   {nome:'Ana', comissao:0},
   {nome:'Isabelly', comissao:0},
-  {nome:'Vitoria', comissao:0},
-  {nome:'Iohanni', comissao:0},
   {nome:'Keth', comissao:0}
 ];
 const defaultOutubro = [
   {nome:'Ana', comissao:0},
   {nome:'Isabelly', comissao:0},
-  {nome:'Vitoria', comissao:0},
-  {nome:'Iohanni', comissao:0},
   {nome:'Keth', comissao:0}
 ];
 const defaultNovembro = [
   {nome:'Ana', comissao:0},
   {nome:'Isabelly', comissao:0},
-  {nome:'Vitoria', comissao:0},
-  {nome:'Iohanni', comissao:0},
   {nome:'Keth', comissao:0}
 ];
 const defaultDezembro = [
   {nome:'Ana', comissao:0},
   {nome:'Isabelly', comissao:0},
-  {nome:'Vitoria', comissao:0},
-  {nome:'Iohanni', comissao:0},
   {nome:'Keth', comissao:0}
 ];
 
@@ -1033,6 +1169,7 @@ function salvar(mes, dadosMes){
 
 /* ── Estado em memória ────────────────────────────── */
 const dados = {
+  abril: carregar('abril', defaultAbril),
   maio:  carregar('maio',  defaultMaio),
   junho: carregar('junho', defaultJunho),
   julho: carregar('julho', defaultJulho),
@@ -1185,54 +1322,9 @@ function renderChart(mes, sorted){
   });
 }
 
-/* ── Gráfico Abril (estático) ─────────────────────── */
-function renderChartAbril(){
-  const sorted = [...dadosAbril].sort((a,b)=>b.comissao-a.comissao);
-  renderChartStatic('abril', sorted);
-}
-function renderChartStatic(mes, sorted){
-  const ctx = document.getElementById('chart-'+mes);
-  if(!ctx) return;
-  if(charts[mes]) charts[mes].destroy();
-  charts[mes] = new Chart(ctx,{
-    type:'bar',
-    data:{
-      labels: sorted.map(v=>v.nome),
-      datasets:[{
-        label:'Comissão (R$)',
-        data: sorted.map(v=>v.comissao),
-        backgroundColor:'rgba(184,151,42,0.6)',
-        borderColor:'#ffd86a',
-        borderWidth:1
-      },{
-        type:'line',
-        label:'Meta (R$ '+fmt(META)+')',
-        data: sorted.map(()=>META),
-        borderColor:'#e05555',
-        borderWidth:2,
-        borderDash:[6,4],
-        pointRadius:0,
-        fill:false
-      }]
-    },
-    options:{
-      responsive:true,
-      maintainAspectRatio:false,
-      plugins:{
-        legend:{labels:{color:'#ffd86a'}},
-        tooltip:{callbacks:{label:ctx=>'R$ '+fmt(ctx.parsed.y)}}
-      },
-      scales:{
-        x:{ticks:{color:'#ffd86a'},grid:{color:'rgba(255,255,255,0.05)'}},
-        y:{ticks:{color:'#ffd86a',callback:v=>'R$ '+fmt(v)},grid:{color:'rgba(255,255,255,0.05)'}}
-      }
-    }
-  });
-}
-
 /* ── Campanha iPhone ──────────────────────────────── */
 function renderCampanhaIphone(){
-  const tAbril  = dadosAbril.reduce((s,v)=>s+v.comissao,0);
+  const tAbril  = dados.abril.reduce((s,v)=>s+v.comissao,0);
   const tMaio   = dados.maio.reduce((s,v)=>s+v.comissao,0);
   const tJunho  = dados.junho.reduce((s,v)=>s+v.comissao,0);
   const total   = tAbril+tMaio+tJunho;
@@ -1259,90 +1351,6 @@ function renderCampanhaIphone(){
     </div>`;
 }
 
-/* ── Render Maio (somente leitura) ────────────────── */
-function renderMaioReadonly(){
-  const lista  = dados.maio;
-  const sorted = [...lista].sort((a,b)=>b.comissao-a.comissao);
-  const total  = lista.reduce((s,v)=>s+v.comissao,0);
-  const pctEq  = (total/META_EQUIPE)*100;
-  const emojis = ['🥇','🥈','🥉'];
-
-  set('metaValor-maio', 'R$ '+fmt(total));
-  set('metaPct-maio',   pctEq.toFixed(2)+'% concluído');
-  style('metaBar-maio','width', Math.min(pctEq,100)+'%');
-
-  set('ranking-maio', sorted.map((v,i)=>{
-    const pct    = Math.round((v.comissao/META)*100);
-    const atingiu= pct>=100;
-    const badge  = i<3 ? emojis[i] : (i+1)+'º';
-    return `
-    <div class="rank-item ${i===0?'primeiro':''}">
-      <div class="rank-badge">${badge}</div>
-      <div class="rank-name">${v.nome}</div>
-      <div class="rank-values">
-        <div>R$ ${fmt(v.comissao)}</div>
-        <div class="rank-pct ${atingiu?'atingiu':pct>=80?'ouro':''}">
-          ${pct}% ${atingiu?'✓ Meta atingida':'da meta'}
-        </div>
-      </div>
-      <div class="bar-wrap">
-        <div class="bar-fill ${atingiu?'verde':'ouro'}" style="width:${Math.min(pct,100)}%"></div>
-      </div>
-    </div>`;
-  }).join(''));
-
-  const sortAsc = [...lista].sort((a,b)=>a.comissao-b.comissao);
-  const pEl = document.getElementById('paredao-maio');
-  if(pEl) pEl.innerHTML =
-    '<div class="paredao-title">☠️ Menor desempenho do mês</div>'+
-    sortAsc.slice(0,2).map(v=>`
-      <div class="rebaixado"><span>${v.nome}</span><strong>R$ ${fmt(v.comissao)}</strong></div>`).join('');
-
-  renderChartStatic('maio', sorted);
-}
-
-/* ── Render Junho (somente leitura) ───────────────── */
-function renderJunhoReadonly(){
-  const lista  = dados.junho;
-  const sorted = [...lista].sort((a,b)=>b.comissao-a.comissao);
-  const total  = lista.reduce((s,v)=>s+v.comissao,0);
-  const pctEq  = (total/META_EQUIPE)*100;
-  const emojis = ['🥇','🥈','🥉'];
-
-  set('metaValor-junho', 'R$ '+fmt(total));
-  set('metaPct-junho',   pctEq.toFixed(2)+'% concluído');
-  style('metaBar-junho','width', Math.min(pctEq,100)+'%');
-
-  set('ranking-junho', sorted.map((v,i)=>{
-    const pct    = Math.round((v.comissao/META)*100);
-    const atingiu= pct>=100;
-    const badge  = i<3 ? emojis[i] : (i+1)+'º';
-    return `
-    <div class="rank-item ${i===0?'primeiro':''}">
-      <div class="rank-badge">${badge}</div>
-      <div class="rank-name">${v.nome}</div>
-      <div class="rank-values">
-        <div>R$ ${fmt(v.comissao)}</div>
-        <div class="rank-pct ${atingiu?'atingiu':pct>=80?'ouro':''}">
-          ${pct}% ${atingiu?'✓ Meta atingida':'da meta'}
-        </div>
-      </div>
-      <div class="bar-wrap">
-        <div class="bar-fill ${atingiu?'verde':'ouro'}" style="width:${Math.min(pct,100)}%"></div>
-      </div>
-    </div>`;
-  }).join(''));
-
-  const sortAsc = [...lista].sort((a,b)=>a.comissao-b.comissao);
-  const pEl = document.getElementById('paredao-junho');
-  if(pEl) pEl.innerHTML =
-    '<div class="paredao-title">☠️ Menor desempenho do mês</div>'+
-    sortAsc.slice(0,2).map(v=>`
-      <div class="rebaixado"><span>${v.nome}</span><strong>R$ ${fmt(v.comissao)}</strong></div>`).join('');
-
-  renderChartStatic('junho', sorted);
-}
-
 /* ── Helpers DOM ──────────────────────────────────── */
 function set(id,html){ const e=document.getElementById(id); if(e) e.innerHTML=html; }
 function style(id,prop,val){ const e=document.getElementById(id); if(e) e.style[prop]=val; }
@@ -1351,7 +1359,7 @@ function fmt(v){
 }
 
 /* ── Login ────────────────────────────────────────── */
-const USUARIOS = {
+let USUARIOS = {
   'pamela1':   '1010',
   'stephanie': '1013',
   'marina':    '1014'
@@ -1371,6 +1379,7 @@ function tentarLogin(){
     badge.style.display = 'block';
     modoVisitante = false;
     document.getElementById('tab-rodizio').style.display = 'inline-block'; // ✅ mostra aba
+    document.getElementById('tab-usuarios').style.display = 'inline-block'; // ✅ mostra aba
   } else {
     err.textContent = '❌ Usuário ou senha incorretos.';
     document.getElementById('login-pass').value = '';
@@ -1383,6 +1392,7 @@ function entrarVisitante(){
   modoVisitante = true;
   bloquearEdicao();
   document.getElementById('tab-rodizio').style.display = 'none'; // 🚫 oculta aba
+  document.getElementById('tab-usuarios').style.display = 'none'; // 🚫 oculta aba
 }
 
 function bloquearEdicao(){
@@ -1407,8 +1417,10 @@ function logout(){
   document.getElementById('login-err').textContent = '';
   document.getElementById('login-overlay').style.display = 'flex';
   document.getElementById('tab-rodizio').style.display = 'none'; // 🚫 oculta aba ao sair
-  // Se estava na aba rodízio, volta para julho
-  if(document.getElementById('panel-rodizio')?.classList.contains('active')){
+  document.getElementById('tab-usuarios').style.display = 'none'; // 🚫 oculta aba ao sair
+  // Se estava numa aba restrita, volta para julho
+  if(document.getElementById('panel-rodizio')?.classList.contains('active') ||
+     document.getElementById('panel-usuarios')?.classList.contains('active')){
     switchTab('julho');
   }
   modoVisitante = false;
@@ -1421,9 +1433,12 @@ document.addEventListener('keydown', e=>{
 });
 
 /* ── Init ─────────────────────────────────────────── */
-renderChartAbril();
-renderMaioReadonly();
-renderJunhoReadonly();
+buildInputs('abril');
+renderMes('abril');
+buildInputs('maio');
+renderMes('maio');
+buildInputs('junho');
+renderMes('junho');
 buildInputs('julho');
 renderMes('julho');
 buildInputs('agosto');
@@ -1437,6 +1452,7 @@ renderMes('novembro');
 buildInputs('dezembro');
 renderMes('dezembro');
 renderCampanhaIphone();
+adminRenderLista();
 
 /* ══════════════════════════════════════════════════
    RODÍZIO DE LEADS
@@ -1446,8 +1462,8 @@ renderCampanhaIphone();
 (function(){
   const _orig = switchTab;
   window.switchTab = function(tab){
-    // Handle rodizio tab separately
-    const allTabs = ['abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro','rodizio'];
+    // Handle rodizio/usuarios tabs separately
+    const allTabs = ['abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro','rodizio','usuarios'];
     allTabs.forEach(t=>{
       const p = document.getElementById('panel-'+t);
       const b = document.getElementById('tab-'+t);
@@ -1457,6 +1473,9 @@ renderCampanhaIphone();
     if(tab==='rodizio'){
       document.getElementById('headerSubtitle').textContent = 'Rodízio de Leads • Controle de Atendimento';
       rodRenderTabela();
+    } else if(tab==='usuarios'){
+      document.getElementById('headerSubtitle').textContent = 'Usuários • Controle de Acesso';
+      adminRenderLista();
     } else {
       _orig(tab);
     }
@@ -1499,15 +1518,16 @@ function rodFmtData(iso){
 
 /* ── Adicionar lead ── */
 function rodAdicionarLead(){
-  const nome  = document.getElementById('rod-inp-nome').value.trim();
-  const fone  = document.getElementById('rod-inp-fone').value.trim();
-  const vend  = document.getElementById('rod-inp-vend').value;
-  const obs   = document.getElementById('rod-inp-obs').value.trim();
-  const msg   = document.getElementById('rod-msg');
+  const nome   = document.getElementById('rod-inp-nome').value.trim();
+  const fone   = document.getElementById('rod-inp-fone').value.trim();
+  const vend   = document.getElementById('rod-inp-vend').value;
+  const origem = document.getElementById('rod-inp-origem').value;
+  const obs    = document.getElementById('rod-inp-obs').value.trim();
+  const msg    = document.getElementById('rod-msg');
 
-  if(!nome || !fone || !vend){
+  if(!nome || !fone || !vend || !origem){
     msg.style.color='#e05555';
-    msg.textContent='⚠️ Preencha Nome, Telefone e Vendedora.';
+    msg.textContent='⚠️ Preencha Nome, Telefone, Vendedora e Origem.';
     setTimeout(()=>msg.textContent='',3000);
     return;
   }
@@ -1515,7 +1535,7 @@ function rodAdicionarLead(){
   const leads = rodCarregar();
   leads.unshift({
     id: Date.now(),
-    nome, fone, vend, obs,
+    nome, fone, vend, origem, obs,
     dataEntrada: new Date().toISOString(),
     enviado: false,
     dataEnvio: null
@@ -1525,6 +1545,7 @@ function rodAdicionarLead(){
   document.getElementById('rod-inp-nome').value='';
   document.getElementById('rod-inp-fone').value='';
   document.getElementById('rod-inp-vend').value='';
+  document.getElementById('rod-inp-origem').value='';
   document.getElementById('rod-inp-obs').value='';
 
   msg.style.color='#5ddd5d';
@@ -1568,16 +1589,23 @@ function rodExcluir(id){
   rodRenderTabela();
 }
 
+/* ── Origem do lead ── */
+function rodOrigemDados(origem){
+  if(origem==='api') return {label:'🔌 API WhatsApp', cls:'rod-origem-api'};
+  return {label:'📱 WhatsApp', cls:'rod-origem-whatsapp'};
+}
+
 /* ── Render tabela e dashboard ── */
 function rodRenderTabela(){
-  const todos  = rodCarregar();
+  const todos    = rodCarregar();
   const filVend  = document.getElementById('rod-fil-vend')?.value   || '';
+  const filOrigem= document.getElementById('rod-fil-origem')?.value || '';
   const filStatus= document.getElementById('rod-fil-status')?.value || '';
   const filNome  = (document.getElementById('rod-fil-nome')?.value  || '').toLowerCase();
   const filFone  = (document.getElementById('rod-fil-fone')?.value  || '').toLowerCase();
 
   // Dashboard counts
-  let cTotal=0,cAtend=0,cApto=0,cAtras=0,cEnv=0;
+  let cTotal=0,cAtend=0,cApto=0,cAtras=0,cEnv=0,cWhats=0,cApi=0;
   todos.forEach(l=>{
     cTotal++;
     const s = rodStatusDados(l).key;
@@ -1585,18 +1613,21 @@ function rodRenderTabela(){
     else if(s==='apto')   cApto++;
     else if(s==='atras')  cAtras++;
     else if(s==='enviado')cEnv++;
+    if(l.origem==='api') cApi++; else cWhats++;
   });
-  const sv=v=>{ const e=document.getElementById(v); if(e) e.textContent=eval('c'+v.split('-')[1].charAt(0).toUpperCase()+v.split('-')[1].slice(1)); };
   document.getElementById('rod-total').textContent = cTotal;
   document.getElementById('rod-atend').textContent = cAtend;
   document.getElementById('rod-apto').textContent  = cApto;
   document.getElementById('rod-atras').textContent = cAtras;
   document.getElementById('rod-env').textContent   = cEnv;
+  document.getElementById('rod-origem-whats').textContent = cWhats;
+  document.getElementById('rod-origem-api').textContent   = cApi;
 
   // Filter
   const filtrados = todos.filter(l=>{
     const s = rodStatusDados(l).key;
     if(filVend   && l.vend !== filVend) return false;
+    if(filOrigem && l.origem !== filOrigem) return false;
     if(filStatus && s !== filStatus)    return false;
     if(filNome   && !l.nome.toLowerCase().includes(filNome)) return false;
     if(filFone   && !l.fone.toLowerCase().includes(filFone)) return false;
@@ -1607,12 +1638,13 @@ function rodRenderTabela(){
   if(!tbody) return;
 
   if(filtrados.length===0){
-    tbody.innerHTML='<tr><td colspan="7" class="rod-empty">Nenhum lead encontrado.</td></tr>';
+    tbody.innerHTML='<tr><td colspan="8" class="rod-empty">Nenhum lead encontrado.</td></tr>';
     return;
   }
 
   tbody.innerHTML = filtrados.map(l=>{
     const st    = rodStatusDados(l);
+    const org   = rodOrigemDados(l.origem);
     const dias  = rodDias(l.dataEntrada);
     const rowCls= l.enviado ? 'rod-row-enviado' : '';
     const envBtn= l.enviado
@@ -1626,6 +1658,7 @@ function rodRenderTabela(){
       <td><strong style="color:#ffd86a">${escHtml(l.nome)}</strong>${obs}</td>
       <td>${escHtml(l.fone)}</td>
       <td>${escHtml(l.vend)}</td>
+      <td><span class="rod-origem ${org.cls}">${org.label}</span></td>
       <td>${rodFmtData(l.dataEntrada)}${dataEnvioInfo}</td>
       <td><span class="rod-dias-num" style="color:${dias<=4?'#5ddd5d':dias<=7?'#ffd86a':'#e05555'}">${dias}</span></td>
       <td><span class="rod-status ${st.cls}">${st.label}</span></td>
@@ -1639,6 +1672,60 @@ function rodRenderTabela(){
 
 function escHtml(t){
   return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ══════════════════════════════════════════════════
+   USUÁRIOS (ADMIN)
+══════════════════════════════════════════════════ */
+function adminSalvar(){
+  if(window.fbSalvar) window.fbSalvar('usuarios', USUARIOS);
+}
+
+function adminAdicionar(){
+  const user = document.getElementById('admin-inp-user').value.trim().toLowerCase();
+  const pass = document.getElementById('admin-inp-pass').value.trim();
+  const msg  = document.getElementById('admin-msg');
+
+  if(!user || !pass){
+    msg.style.color='#e05555';
+    msg.textContent='⚠️ Preencha usuário e senha.';
+    setTimeout(()=>msg.textContent='',3000);
+    return;
+  }
+
+  USUARIOS[user] = pass;
+  adminSalvar();
+
+  document.getElementById('admin-inp-user').value='';
+  document.getElementById('admin-inp-pass').value='';
+
+  msg.style.color='#5ddd5d';
+  msg.textContent='✅ Usuário adicionado com sucesso!';
+  setTimeout(()=>msg.textContent='',3000);
+
+  adminRenderLista();
+}
+
+function adminExcluir(user){
+  if(!confirm(`Excluir o usuário "${user}"? Ele não poderá mais fazer login.`)) return;
+  delete USUARIOS[user];
+  adminSalvar();
+  adminRenderLista();
+}
+
+function adminRenderLista(){
+  const tbody = document.getElementById('admin-tbody');
+  if(!tbody) return;
+  const nomes = Object.keys(USUARIOS);
+  if(nomes.length===0){
+    tbody.innerHTML = '<tr><td colspan="2" class="rod-empty">Nenhum usuário cadastrado.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = nomes.map(u=>`
+    <tr>
+      <td><strong style="color:#ffd86a">${escHtml(u)}</strong></td>
+      <td><button class="rod-btn-action rod-btn-del" onclick="adminExcluir('${u}')" title="Excluir">🗑️ Excluir</button></td>
+    </tr>`).join('');
 }
 
 // Auto-refresh days every minute when rodizio is visible
